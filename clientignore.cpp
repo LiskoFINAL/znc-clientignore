@@ -228,6 +228,20 @@ public:
         CClient* pClient = Message.GetClient();
         if (!pClient) return CONTINUE;
 
+        // SAFETY CHECK: NEVER BLOCK OUR OWN ACTIONS
+        CIRCNetwork* pNetwork = pClient->GetNetwork();
+        if (pNetwork) {
+            // Get your current nickname on this network
+            CString sMyNick = pNetwork->GetCurNick().AsLower();
+            // Get the nickname of the person triggering the event
+            CString sEventNick = Message.GetNick().GetNick().AsLower();
+            
+            // If the person triggering the event is US, let it pass!
+            if (!sEventNick.empty() && sEventNick == sMyNick) {
+                return CONTINUE; 
+            }
+        }
+
         CString sClientId = pClient->GetIdentifier().AsLower();
         if (sClientId.empty()) sClientId = "*"; 
 
